@@ -35,6 +35,14 @@ def test_butter_band_matches_scipy(N):
     np.testing.assert_allclose(a1, a2, atol=1e-10)
 
 
+@pytest.mark.parametrize("N", [1, 2, 3, 4])
+def test_butter_stop_matches_scipy(N):
+    b1, a1 = opendsp.butter(N, [0.1, 0.2], btype="stop")
+    b2, a2 = scipy_signal.butter(N, [0.1, 0.2], btype="bandstop")
+    np.testing.assert_allclose(b1, b2, atol=1e-10)
+    np.testing.assert_allclose(a1, a2, atol=1e-10)
+
+
 def test_lfilter_matches_scipy():
     rng = np.random.default_rng(0)
     x = rng.standard_normal(2048)
