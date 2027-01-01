@@ -40,6 +40,15 @@ def test_moving_average_preserves_length():
     assert len(y) == len(x)
 
 
+@pytest.mark.parametrize("N", [1, 2, 3, 10, 25])
+def test_moving_average_matches_scipy(N):
+    ndimage = pytest.importorskip("scipy.ndimage")
+    x = np.random.default_rng(6).standard_normal(200)
+    y = opendsp.moving_average(x, N)
+    np.testing.assert_allclose(
+        y, ndimage.uniform_filter1d(x, N, mode="nearest"), atol=1e-12)
+
+
 def test_savitzky_golay_smooths_noise():
     rng = np.random.default_rng(7)
     t = np.linspace(0, 1, 500)

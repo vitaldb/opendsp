@@ -58,13 +58,14 @@ def _uniform_filter1d(x, N):
 def moving_average(x, N):
     """Centered N-sample moving average with edge padding.
 
-    Pads ``N//2`` samples on each side (edge mode), applies a centered
-    boxcar of length N, then trims back to the original length. Equivalent
-    to ``scipy.ndimage.uniform_filter1d`` with mode='nearest' for odd N.
+    Pads ``N//2`` samples on the left and ``N - 1 - N//2`` on the right
+    (edge mode), then averages every full window of N samples, which gives
+    the original length back. Equivalent to
+    ``scipy.ndimage.uniform_filter1d`` with mode='nearest'.
     """
     x = np.asarray(x, dtype=np.float64)
     x = np.pad(x, (N // 2, N - 1 - N // 2), mode="edge")
-    return _uniform_filter1d(x, N)[:-(N - 1) if N > 1 else None]
+    return np.convolve(x, np.ones(N) / N, mode="valid")
 
 
 def savitzky_golay(y, window_size: int, order: int, deriv: int = 0, rate: float = 1.0):
