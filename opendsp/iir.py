@@ -158,14 +158,13 @@ def butter(N: int, Wn, btype: str = "low"):
     elif btype == "band":
         z, p, k = _lp2bp(z, p, k, wo_center, bw)
     elif btype == "stop":
-        deg = len(p) - len(z)
+        # The gain stays 1: the prototype has no zeros and prod(-p) is 1.
         z = np.concatenate([
             1j * wo_center * np.ones(N), -1j * wo_center * np.ones(N),
         ])
         d = bw / (2 * p)
         disc = np.sqrt(d * d - wo_center * wo_center)
         p = np.concatenate([d + disc, d - disc])
-        k *= float(np.real(np.prod(-1j * wo_center / -p[:N]))) if N > 0 else 1.0
 
     z_d, p_d, k_d = _bilinear_zpk(z, p, k, fs=1.0)
     return _zpk2tf(z_d, p_d, k_d)
